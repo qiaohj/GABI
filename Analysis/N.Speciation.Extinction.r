@@ -125,7 +125,11 @@ for (i in c(1:nrow(all_df))){
   event_df[year==1899]$N_SPECIES<-1
   for (j in c(1898:0)){
     #sub_df<-df[(year==j),]
-    event_df[year==j]$N_SPECIES<-nrow(nodes[from>=j&to<=j])
+    if (j==0){
+      event_df[year==j]$N_SPECIES<-nrow(nodes[from>=j&to<=j & type=="leaf"])
+    }else{
+      event_df[year==j]$N_SPECIES<-nrow(nodes[from>=j&to<=j])
+    }
     
     event_df[year==j]$N_ALL_SPECIES<-nrow(nodes[from>=j])
     sub_node<-nodes[to>=j]
@@ -154,16 +158,18 @@ if (F){
     base<-"/media/huijieqiao/Butterfly/GABI/Results"
     
     ttt<-sprintf("%s/%s/%s.N.speciation.extinction.rda", base, sp, sp)
-    if ((i %% 1000)==0){
+    if ((i %% 10000)==0){
       print(paste("", i, nrow(all_df), sp))
     }
     if (!file.exists(ttt)){
       print(paste("NOT EXIST", i, nrow(all_df), sp))
+      asdf
       next()
     }
     df<-readRDS(ttt)
     if (is.null(df)){
       print(paste("NULL", i, nrow(all_df), sp))
+      asdf
       next()
     }
     df$seed_id<-item$species_id
@@ -173,9 +179,9 @@ if (F){
     df_full[[i]]<-df
   }
   df_full<-rbindlist(df_full)
-  saveRDS(df_full, "../Data/Tables/N.Speciation.Extinction.All.NB.rda")
+  saveRDS(df_full, sprintf("../Data/Tables/N.Speciation.Extinction.All.NB_%d.rda", sp_year))
   df_full_old<-readRDS("../Data/20261002/Tables/N.Speciation.Extinction.All.NB.rda")
-  df_full<-readRDS("../Data/Tables/N.Speciation.Extinction.All.NB.rda")
+  df_full<-readRDS(sprintf("../Data/Tables/N.Speciation.Extinction.All.NB_%d.rda", sp_year))
   
   df_full_final<-df_full[year==0]
   df_full_final_old<-df_full_old[year==0]
@@ -210,3 +216,4 @@ if (F){
   simulations_old[nb=="BROAD" & global_id==12659]
   
 }
+

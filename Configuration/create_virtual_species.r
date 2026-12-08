@@ -180,7 +180,27 @@ for (speciation_rate in c(0.2, 0.5, 1, 2)){
   dbDisconnect(mydb)
 }
 
-simulations[global_id==2623]
+if (F){
+  conn<-dbConnect(RSQLite::SQLite(), "/media/huijieqiao/Almost_Broken/Niche_Conservatism/Configuration/conf.sqlite")
+  sim<-data.table(dbReadTable(conn, "simulations"))
+  dbDisconnect(conn)
+  head(sim)
+  
+  table(sim$niche_breadth_evolution_random_range)
+  colnames(sim)
+  sim[is_run==1,.(N=.N), by=list(species_evo_type, 
+                                 species_evo_level, 
+                                 niche_envolution_individual_ratio, 
+                                 niche_breadth_evolution_ratio, 
+                                 niche_breadth_evolution_random_range, 
+                                 niche_breadth_evolution_parent_level,
+                                 group_extinction_threshold,
+                                 directional_speed)]
+  
+
+  sim[global_id==81 & species_evo_type==2 & nb=="BROAD" & da=="GOOD"]
+  
+}
 
 ./ees_3d /media/huijieqiao/Butterfly/GABI/Configuration/configuration.sqlite /media/huijieqiao/Butterfly/GABI/Configuration/conf.sqlite /media/huijieqiao/Butterfly/GABI/Results -1 64 0 0 0
 ./ees_3d /media/huijieqiao/Butterfly/GABI/Configuration/null.sqlite /media/huijieqiao/Butterfly/GABI/Configuration/conf.sqlite /media/huijieqiao/Butterfly/GABI/Results.NULL -1 64 0 0 0

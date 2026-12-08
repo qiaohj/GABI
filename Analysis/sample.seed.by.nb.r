@@ -7,8 +7,9 @@ library(dplyr)
 setwd("/media/huijieqiao/Butterfly/GABI/GABI")
 source("Figures/common.r")
 if (T){
-  
-  for (threshold in c(99, 995, 999)){
+  threshold=99
+  #for (threshold in c(99, 99.5, 999))
+  {
     target<-sprintf("../Data/Tables/random.seeds.threshold.by.nb.distance.%d.rda", threshold)
     if (file.exists(target)){
       next()
@@ -36,10 +37,14 @@ if (T){
     
     df_N_checked<-df.detail[year==burn_in & N_SPECIES>0, 
                             .(N=.N), by=list(seed_id, nb)]
+    df.detail[year==0 & N_SPECIES>10000]
+    df.detail[seed_id==6130 &nb=="BROAD" & year==0]
     
     df_N_checked$label<-sprintf("%d.%s", df_N_checked$seed_id, df_N_checked$nb)
     df.detail$label<-sprintf("%d.%s", df.detail$seed_id, df.detail$nb)
     df_filtered_seeds<-df.detail[label %in% df_N_checked[N==2]$label]
+    range(df_filtered_seeds$N_SPECIES)
+    
     table(df_N_checked$N)
     
     df.detail[,.(N=length(unique(seed_id))), by=list(nb)]
@@ -87,17 +92,18 @@ if (T){
     
     saveRDS(N_species, "../Data/Tables/N_species.quantile.rda")
     
-    saveRDS(full.quantile, "../Data/Tables/full.quantile.rda")
+    
     names(full.quantile)<-gsub("%", "", names(full.quantile))
     quantile_index<-which(names(full.quantile)==as.character(threshold))
-    
+    saveRDS(full.quantile, "../Data/Tables/full.quantile.rda")
    
     p<-ggplot(N_species.all)+
-      geom_histogram(aes(x=N_SPECIES), binwidth=1)+
+      geom_histogram(aes(x=N_SPECIES, fill=continent), binwidth=1)+
       geom_vline(aes(xintercept=full.quantile[quantile_index]), linetype=2)+
-      scale_x_sqrt(breaks=c(100, 1000, ceiling(full.quantile[quantile_index]), 2500, 5000, 7500, 10000))+
+      scale_x_sqrt(breaks=c(100, 1000, ceiling(full.quantile[quantile_index]), 5000, 7500, 10000),
+                   labels=c(100, 1000, ceiling(full.quantile[quantile_index]), 5000, 7500, 10000))+
       scale_y_sqrt()+
-      theme_minimal() +
+      theme_bw() +
       labs(
         x = "Number of species",
         y = "Number of simulations"
@@ -125,7 +131,7 @@ if (T){
     
     dt.outliers<-outliers[,.(N=.N), by=list(nb, da, continent)]
     dt.outliers$nb<-factor(dt.outliers$nb, 
-                           levels = c("BROAD", "BIG", "MODERATE", "NARROW"), 
+                           levels = c("HUGE", "BROAD", "MODERATE", "NARROW"), 
                            labels = c("BROAD", "MODERATE", "NARROW", "TINY"))
     setorderv(dt.outliers, c("nb", "da", "continent"))
     
@@ -140,7 +146,7 @@ if (T){
     range(N_species$N_SPECIES)
     
     outliers$nb<-factor(outliers$nb, 
-                        levels = c("BROAD", "BIG", "MODERATE", "NARROW"), 
+                        levels = c("HUGE", "BROAD", "MODERATE", "NARROW"), 
                         labels = c("BROAD", "MODERATE", "NARROW", "TINY"))
     if (nrow(outliers)>0){
       p<-ggplot(outliers)+geom_histogram(aes(x=N_SPECIES), bins=100)+
@@ -313,12 +319,13 @@ if (T){
     ggplot(all_ramdom_seeds_df)+geom_point(aes(x=min.dist, y=N_SPECIES, color=continent))+
       facet_grid(da~nb)
     
-    saveRDS(all_ramdom_seeds_df, sprintf("../Data/Tables/random.seeds.threshold.by.nb.distance.%d.rda", threshold))
+    saveRDS(all_ramdom_seeds_df, sprintf("../Data/Tables/random.seeds.threshold.by.nb.distance.%d.rda", 
+                                         threshold))
   }
 }
 
 #saveRDS(all_ramdom_seeds_df, "../Data/Tables/random.seeds.threshold.by.nb.distance.rda")
-all_ramdom_seeds_df<-readRDS("../Data/Tables/random.seeds.threshold.by.nb.distance.rda")
+all_ramdom_seeds_df<-readRDS("../Data/Tables/random.seeds.threshold.by.nb.distance.99.rda")
 seeds<-copy(all_ramdom_seeds_df)
 seeds$nb <- factor(
   seeds$nb,

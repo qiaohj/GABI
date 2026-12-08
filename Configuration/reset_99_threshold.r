@@ -1,8 +1,10 @@
-library("data.table")
+library(data.table)
 library(RSQLite)
 library(DBI)
 setwd("/media/huijieqiao/Butterfly/GABI/GABI")
-
+sp<-readRDS("../Data/Tables/N.Speciation.Extinction.All.NB.rda")
+threshold<-2200
+final<-sp[year==0 & N_SPECIES<=threshold]
 for (k in c(10, 25, 50, 100)){
   conn<-dbConnect(RSQLite::SQLite(), 
                   sprintf("../Configuration/conf.speciation_years_%d.sqlite", k))
@@ -10,7 +12,12 @@ for (k in c(10, 25, 50, 100)){
   if ((nrow(sim[global_id==global_idx & nb==nbx & da==dax]))==0){
     asdf
   }
-  sim[global_id==global_idx & nb==nbx & da==dax, speciation_years:=sp_year]
+  sim[, is_run := 0]
+  match_keys <- unique(final[, .(seed_id, nb, da)])
+  sim[match_keys, on = .(global_id==seed_id, nb, da), is_run := 1]
+  table(sim$is_run)
   dbWriteTable(conn, "simulations", sim, overwrite=T)
   dbDisconnect(conn)
 }
+
+
